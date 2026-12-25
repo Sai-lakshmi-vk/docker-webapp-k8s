@@ -1,25 +1,26 @@
-# Local smoke test before pushing images:  docker compose up --build
-# Then open http://localhost:8080 and register a new user to test
+version: "3.9"
+
 services:
   devopsdb:
-    image: shaikmustafa/king:db
-    environment:
-      MYSQL_ROOT_PASSWORD: localrootpass
-      MYSQL_USER: vprofile
-      MYSQL_PASSWORD: localapppass
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
-      interval: 10s
-      retries: 12
-
-  app:
-    image: shaikmustafa/king:app
+    image: sai49019/socialmedia:javaapp
     ports:
-      - "1234:8080"
-    environment:
-      JDBC_URL: "jdbc:mysql://devopsdb:3306/accounts?useUnicode=true&characterEncoding=UTF-8&zeroDateTimeBehavior=convertToNull&useSSL=false"
-      JDBC_USERNAME: vprofile
-      JDBC_PASSWORD: localapppass
+      - "3306:3306"
+    deploy:
+      replicas: 1
+    networks:
+      - mynetwork
+
+  application:
+    image: sai49019/socialmedia:db
+    ports:
+      - "1111:8080"
+    deploy:
+      replicas: 3
     depends_on:
-      devopsdb:
-        condition: service_healthy
+      - devopsdb
+    networks:
+      - mynetwork
+
+networks:
+  mynetwork:
+    driver: overlay
